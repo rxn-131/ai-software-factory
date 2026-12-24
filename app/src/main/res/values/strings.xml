@@ -1,0 +1,22 @@
+<resources>
+    <string name="app_name">ForgeLocal</string>
+    <string name="app_tagline">Autonomous Local AI Software Factory</string>
+    <string name="dashboard_title">Software Factory</string>
+    <string name="prompt_placeholder">Describe the application you want to build (e.g., Create a responsive calculator web application with a modern interface)...</string>
+    <string name="action_build_app">Build App</string>
+    <string name="action_new_project">New Project</string>
+    <string name="action_import_zip">Import ZIP</string>
+    <string name="action_export">Export</string>
+    <string name="action_models">Model Manager</string>
+    <string name="search_projects_hint">Search projects…</string>
+    <string name="empty_projects_title">No projects yet</string>
+    <string name="empty_projects_subtitle">Describe an app above or start from a template to launch autonomous local development.</string>
+    <string name="tab_editor">Editor</string>
+    <string name="tab_preview">Preview</string>
+    <string name="tab_terminal">Terminal</string>
+    <string name="tab_agents">Agents</string>
+    <string name="tab_files">Files</string>
+    <string name="tab_versions">Versions</string>
+    <string name="tab_models">Models</string>
+    <string name="no_model_warning">No local LLM weights loaded. Download Qwen3-0.6B, import a .litertlm file, or enable a local LAN model server.</string>
+</resources>

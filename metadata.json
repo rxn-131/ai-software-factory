@@ -1,0 +1,6 @@
+{
+  "name": "ForgeLocal",
+  "description": "Autonomous local AI software factory and mobile IDE powered by on-device LiteRT-LM, multi-agent orchestration, isolated WebView build verification, version snapshots, and portable ZIP/PWA/Android exports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
