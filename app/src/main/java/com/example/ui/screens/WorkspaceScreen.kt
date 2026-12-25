@@ -61,6 +61,7 @@ import com.example.ai.OrchestratorState
 import com.example.data.local.ProjectEntity
 import com.example.data.local.SnapshotEntity
 import com.example.data.model.BuildStatus
+import com.example.data.model.TechStack
 import com.example.ui.components.AgentActivityPane
 import com.example.ui.components.CodeEditorPane
 import com.example.ui.components.ExplorerVersionsPane
@@ -113,6 +114,21 @@ fun WorkspaceScreen(
         BuildStatus.FAILED -> Coral400
         BuildStatus.BUILDING -> Amber400
         BuildStatus.IDLE -> Cyan400
+    }
+    val isAndroidStack = runCatching {
+        TechStack.valueOf(project?.techStack ?: "")
+    }.getOrNull() == TechStack.ANDROID_COMPOSE
+    // For Android Compose projects, on-device "build" is a static syntax check only —
+    // there is no Gradle/Kotlin compiler on-device, so it never produces a real APK.
+    val statusLabel = if (isAndroidStack) {
+        when (buildStatus) {
+            BuildStatus.SUCCESS -> "Validated (no APK)"
+            BuildStatus.BUILDING -> "Validating…"
+            BuildStatus.FAILED -> "Validation Failed"
+            BuildStatus.IDLE -> buildStatus.label
+        }
+    } else {
+        buildStatus.label
     }
 
     var centerTab by remember { mutableIntStateOf(0) } // 0=Editor, 1=Preview, 2=Terminal/Logs
@@ -176,7 +192,7 @@ fun WorkspaceScreen(
                                     color = statusColor.copy(alpha = 0.16f)
                                 ) {
                                     Text(
-                                        buildStatus.label,
+                                        statusLabel,
                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = statusColor
@@ -218,7 +234,14 @@ fun WorkspaceScreen(
                                 onClick = onRunBuild,
                                 modifier = Modifier.testTag("topbar_build_button")
                             ) {
-                                Icon(Icons.Outlined.PlayArrow, contentDescription = "Run Build", tint = Emerald400)
+                                Icon(
+                                    Icons.Outlined.PlayArrow,
+                                    contentDescription = if (isAndroidStack)
+                                        "Run static validation (does not produce an APK)"
+                                    else
+                                        "Run Build",
+                                    tint = Emerald400
+                                )
                             }
                             if (project != null) {
                                 IconButton(

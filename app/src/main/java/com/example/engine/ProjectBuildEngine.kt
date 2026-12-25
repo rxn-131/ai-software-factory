@@ -58,12 +58,13 @@ object ProjectBuildEngine {
         }
 
         if (techStack == TechStack.ANDROID_COMPOSE) {
+            logs += "[build] NOTE: this checks syntax/structure only. It does NOT invoke the Kotlin or Android Gradle compiler, and produces no APK."
             validateKotlinProject(files, logs, diagnostics)
             val ok = diagnostics.none { it.severity == IssueSeverity.ERROR }
             logs += if (ok) {
-                "[build] Kotlin/Compose static validation passed (export ZIP to compile APK with Gradle)."
+                "[build] Static validation passed — no syntax issues found. This is NOT a compiled APK. Export the project (ZIP) and run './gradlew assembleDebug', or build it via GitHub Actions / another CI service, to get a real APK."
             } else {
-                "[build] Kotlin/Compose static validation failed with ${diagnostics.count { it.severity == IssueSeverity.ERROR }} error(s)."
+                "[build] Static validation failed with ${diagnostics.count { it.severity == IssueSeverity.ERROR }} error(s). Fixing these does not guarantee a real Gradle build will succeed — only an actual compile can confirm that."
             }
             return BuildOutcome(ok, logs, diagnostics, null)
         }

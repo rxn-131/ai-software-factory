@@ -158,7 +158,11 @@ class TerminalEngine(
                     }
                     if (build.success) {
                         onBuildPreviewReady(build.compiledPreviewHtml)
-                        projectRepository.updateBuildStatus(projectId, BuildStatus.SUCCESS, "Build succeeded via terminal")
+                        val msg = if (stack == TechStack.ANDROID_COMPOSE)
+                            "Static validation passed via terminal (not a compiled APK)"
+                        else
+                            "Build succeeded via terminal"
+                        projectRepository.updateBuildStatus(projectId, BuildStatus.SUCCESS, msg)
                     } else {
                         projectRepository.updateBuildStatus(projectId, BuildStatus.FAILED, "Build failed (${build.diagnostics.size} diagnostics)")
                     }

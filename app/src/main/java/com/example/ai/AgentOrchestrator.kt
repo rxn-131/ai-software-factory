@@ -88,8 +88,16 @@ class AgentOrchestrator(
                     blockerMessage = null
                 )
             }
-            projectRepository.updateBuildStatus(projectId, BuildStatus.BUILDING, "Building project...")
-            logActivity(AgentRole.BUILDER, "BUILD", "Compiling project files in isolated sandbox...")
+            val buildVerb = if (stack == TechStack.ANDROID_COMPOSE) "Validating" else "Building"
+            projectRepository.updateBuildStatus(projectId, BuildStatus.BUILDING, "$buildVerb project...")
+            logActivity(
+                AgentRole.BUILDER,
+                "BUILD",
+                if (stack == TechStack.ANDROID_COMPOSE)
+                    "Running static Kotlin/Compose checks in isolated sandbox (not a real compile)..."
+                else
+                    "Compiling project files in isolated sandbox..."
+            )
 
             val build = ProjectBuildEngine.buildProject(project.name, stack, files)
             _state.update {
@@ -116,8 +124,19 @@ class AgentOrchestrator(
                     logActivity(AgentRole.QA, "FAILED", "Runtime verification found ${qa.runtimeErrors.size} issue(s).", isError = true)
                 }
             } else if (build.success) {
-                projectRepository.updateBuildStatus(projectId, BuildStatus.SUCCESS, "Static validation passed")
-                logActivity(AgentRole.BUILDER, "DONE", "Build validation passed.")
+                val statusMsg = if (stack == TechStack.ANDROID_COMPOSE)
+                    "Static validation passed (not a compiled APK)"
+                else
+                    "Static validation passed"
+                projectRepository.updateBuildStatus(projectId, BuildStatus.SUCCESS, statusMsg)
+                logActivity(
+                    AgentRole.BUILDER,
+                    "DONE",
+                    if (stack == TechStack.ANDROID_COMPOSE)
+                        "Build validation passed. Export the project and run Gradle (locally or via CI, e.g. GitHub Actions) to produce a real APK."
+                    else
+                        "Build validation passed."
+                )
             } else {
                 projectRepository.updateBuildStatus(projectId, BuildStatus.FAILED, "Build failed (${build.diagnostics.size} errors)")
                 logActivity(AgentRole.BUILDER, "FAILED", "Build failed with ${build.diagnostics.size} diagnostic(s).", isError = true)
@@ -300,7 +319,8 @@ class AgentOrchestrator(
                             retryAttempt = attempt
                         )
                     }
-                    projectRepository.updateBuildStatus(projectId, BuildStatus.BUILDING, "Building workspace...")
+                    val loopBuildVerb = if (stack == TechStack.ANDROID_COMPOSE) "Validating" else "Building"
+                    projectRepository.updateBuildStatus(projectId, BuildStatus.BUILDING, "$loopBuildVerb workspace...")
                     val currentFiles = projectRepository.getFiles(projectId)
                     val build = ProjectBuildEngine.buildProject(project.name, stack, currentFiles)
                     _state.update {
@@ -341,7 +361,14 @@ class AgentOrchestrator(
                         }
                     } else if (build.success) {
                         verifiedSuccess = true
-                        logActivity(AgentRole.BUILDER, "VERIFIED", "Static build validation passed.")
+                        logActivity(
+                            AgentRole.BUILDER,
+                            "VERIFIED",
+                            if (stack == TechStack.ANDROID_COMPOSE)
+                                "Static build validation passed. This checks syntax only — export the project and compile with Gradle (locally or via CI, e.g. GitHub Actions) to get a real APK."
+                            else
+                                "Static build validation passed."
+                        )
                         break
                     } else {
                         logActivity(
